@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pad 母版校准器</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="panel">
+        <h1>四角 JSON 生成器</h1>
+        <p class="muted">上传场景图，点屏幕内角；支持放大、撤销、选点微调、方向键微调，并可直接在这里叠加圆角参考。</p>
+
+        <section class="panel-section">
+          <label class="field">
+            <span>场景图 PNG</span>
+            <input id="sceneInput" type="file" accept="image/png,image/jpeg,image/webp" />
+          </label>
+
+          <label class="field">
+            <span>校准放大 <strong id="canvasZoomValue">1.00x</strong></span>
+            <input id="canvasZoomRange" type="range" min="1" max="4" step="0.25" value="1" />
+          </label>
+
+          <label class="field">
+            <span>屏幕方向</span>
+            <select id="screenPreset">
+              <option value="landscape" selected>横屏 1024 × 768</option>
+              <option value="portrait">竖屏 768 × 1024</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>屏幕圆角 <strong id="cornerRadiusValue">28</strong> px</span>
+            <input id="cornerRadiusRange" type="range" min="0" max="80" step="1" value="28" />
+          </label>
+        </section>
+
+
+        <section class="panel-section">
+          <div class="button-row wrap">
+            <button id="pickPointsBtn" type="button">开始点四个角</button>
+            <button id="showCrosshairBtn" type="button" class="ghost">显示辅助十字线</button>
+            <button id="showMagnifierBtn" type="button" class="ghost">开启放大镜</button>
+            <button id="showCornerGuideBtn" type="button" class="ghost">显示圆角参考</button>
+            <button id="undoPointBtn" type="button" class="ghost">撤销最后一点</button>
+            <button id="resetPointsBtn" type="button" class="ghost">清空点位</button>
+          </div>
+          <p id="statusText" class="status">先上传场景图，再按 左上 → 右上 → 右下 → 左下 点击屏幕内角。四角点完后可开启“圆角参考”，直接拖圆角数值对照原图。</p>
+        </section>
+
+
+
+        <section class="panel-section">
+          <div class="section-title-row">
+            <strong>精细微调</strong>
+            <span class="mini-tip">选点后可用键盘方向键微调</span>
+          </div>
+
+          <div class="point-selector" id="pointSelector">
+            <button type="button" class="point-chip" data-point-index="0">点 1</button>
+            <button type="button" class="point-chip" data-point-index="1">点 2</button>
+            <button type="button" class="point-chip" data-point-index="2">点 3</button>
+            <button type="button" class="point-chip" data-point-index="3">点 4</button>
+          </div>
+
+          <div class="point-grid">
+            <label class="field compact-field">
+              <span>X（原图 px）</span>
+              <input id="pointXInput" type="number" step="0.1" disabled />
+            </label>
+            <label class="field compact-field">
+              <span>Y（原图 px）</span>
+              <input id="pointYInput" type="number" step="0.1" disabled />
+            </label>
+          </div>
+
+          <label class="field compact-field">
+            <span>每次微调步长</span>
+            <select id="nudgeStepSelect">
+              <option value="0.5">0.5 px</option>
+              <option value="1" selected>1 px</option>
+              <option value="2">2 px</option>
+              <option value="5">5 px</option>
+            </select>
+          </label>
+
+          <div class="nudge-pad">
+            <button id="nudgeUpBtn" type="button" class="ghost nudge-btn">↑</button>
+            <div class="nudge-middle-row">
+              <button id="nudgeLeftBtn" type="button" class="ghost nudge-btn">←</button>
+              <button id="nudgeRightBtn" type="button" class="ghost nudge-btn">→</button>
+            </div>
+            <button id="nudgeDownBtn" type="button" class="ghost nudge-btn">↓</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="button-row">
+            <button id="downloadJsonBtn" type="button">下载 JSON</button>
+            <button id="copyJsonBtn" type="button" class="ghost">复制 JSON</button>
+          </div>
+          <textarea id="jsonPreview" spellcheck="false"></textarea>
+        </section>
+      </aside>
+
+      <main class="stage-panel">
+        <div id="sceneCanvas" class="scene-canvas empty-state">
+          <img id="sceneImage" class="scene-image hidden" alt="场景图" />
+          <div id="cornerGuideSurface" class="corner-guide-surface hidden" aria-hidden="true">
+            <div id="cornerGuideFrame" class="corner-guide-frame"></div>
+          </div>
+          <svg id="pointsOverlay" class="points-overlay"></svg>
+          <div id="sceneMagnifier" class="scene-magnifier hidden" aria-hidden="true">
+            <div id="sceneMagnifierView" class="scene-magnifier-view"></div>
+            <div id="sceneMagnifierMeta" class="scene-magnifier-meta">移动鼠标查看局部</div>
+          </div>
+          <div id="emptyHint" class="empty-hint">上传场景图后开始</div>
+        </div>
+      </main>
+
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

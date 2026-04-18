@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pad 场景图生成器</title>
+    <link rel="stylesheet" href="./preview.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="panel">
+        <div class="panel-header">
+          <p class="eyebrow">Pad Mockup</p>
+          <h1>Pad 场景图生成器</h1>
+          <p class="muted">默认使用内置 `qw` 点位和 `qw.png` 场景图；上传场景图时会优先尝试加载同名 JSON，比如 `q.png → q.json`。</p>
+        </div>
+
+        <section class="panel-section">
+          <label class="field">
+            <span>母版 JSON（可选）</span>
+            <input id="masterJsonInput" type="file" accept="application/json,.json" />
+          </label>
+          <label class="field">
+            <span>场景图（可选）</span>
+            <input id="sceneInput" type="file" accept="image/png,image/jpeg,image/webp" />
+          </label>
+          <p id="autoLoadHint" class="field-hint">上传场景图后，会优先尝试读取同名母版 JSON。</p>
+        </section>
+
+
+        <section class="panel-section">
+          <label class="field">
+            <span>上传要贴进屏幕的截图</span>
+            <input id="contentInput" type="file" accept="image/png,image/jpeg,image/webp" />
+          </label>
+          <button id="clearImageBtn" type="button" class="ghost full-width">清空截图</button>
+        </section>
+
+        <section class="panel-section">
+          <label class="field">
+            <span>适配模式</span>
+            <select id="fitMode">
+              <option value="contain" selected>contain</option>
+              <option value="cover">cover</option>
+            </select>
+
+          </label>
+
+          <label class="field">
+            <span>缩放 <strong id="scaleValue">1.00</strong></span>
+            <input id="scaleRange" type="range" min="0.5" max="2" step="0.01" value="1" />
+          </label>
+
+          <label class="field">
+            <span>水平偏移 <strong id="offsetXValue">0</strong></span>
+            <input id="offsetXRange" type="range" min="-400" max="400" step="1" value="0" />
+          </label>
+
+          <label class="field">
+            <span>垂直偏移 <strong id="offsetYValue">0</strong></span>
+            <input id="offsetYRange" type="range" min="-400" max="400" step="1" value="0" />
+          </label>
+
+          <label class="field">
+            <span>屏幕圆角 <strong id="radiusValue">28</strong> px</span>
+            <input id="radiusRange" type="range" min="0" max="80" step="1" value="28" />
+          </label>
+
+          <div class="button-row">
+            <button id="resetViewBtn" type="button">重置位置</button>
+            <button id="toggleGuideBtn" type="button" class="ghost">显示四角</button>
+          </div>
+        </section>
+
+        <section class="panel-section compact">
+          <p class="meta-row"><span>母版 ID</span><strong id="masterIdText">qw</strong></p>
+          <p class="meta-row"><span>场景图</span><strong id="sceneImageText">qw.png</strong></p>
+          <p class="meta-row"><span>四角点数</span><strong id="pointCountText">4</strong></p>
+        </section>
+      </aside>
+
+      <main class="stage-panel">
+        <div class="preview-header">
+          <div>
+            <h2>实时预览</h2>
+            <p>如果效果不对，先回 `index.html` 重新点屏幕内角，再把新 `json` 直接传进来测试。</p>
+          </div>
+        </div>
+
+        <div id="sceneCanvas" class="scene-canvas loading">
+          <div id="screenSurface" class="screen-surface hidden">
+            <div id="screenFrame" class="screen-frame">
+              <img id="contentImage" alt="内容截图" />
+            </div>
+          </div>
+          <img id="sceneImage" class="scene-image hidden" alt="场景图" />
+          <svg id="pointsOverlay" class="points-overlay hidden"></svg>
+          <div id="emptyHint" class="empty-hint">正在载入母版...</div>
+        </div>
+      </main>
+    </div>
+
+    <script src="./preview.js"></script>
+  </body>
+</html>
